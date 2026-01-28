@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>
+    <%= blog.title %> | Inkwell
+  </title>
+  <%- include('partials/head.ejs') %>
+    <style>
+      .blog-header {
+        padding: 4rem 0 2rem;
+      }
+
+      .blog-category-badge {
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--inkwell-primary);
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: inline-block;
+        margin-bottom: 1.5rem;
+      }
+
+      .blog-detail-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 2rem;
+        color: var(--inkwell-text);
+      }
+
+      .blog-detail-meta {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        color: var(--inkwell-muted);
+        font-size: 0.95rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 2rem;
+      }
+
+      .blog-main-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 24px;
+        margin-top: 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      .blog-content-wrapper {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 4rem 1rem;
+      }
+
+      .blog-content {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #cbd5e1;
+        white-space: pre-wrap;
+      }
+
+      .blog-content p {
+        margin-bottom: 2rem;
+      }
+
+      .author-card {
+        background: var(--inkwell-card);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-top: 4rem;
+      }
+
+      .author-avatar-large {
+        width: 64px;
+        height: 64px;
+        background: var(--inkwell-primary);
+        color: #0f172a;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .owner-actions {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+    </style>
+</head>
+
+<body>
+  <%- include('partials/nav.ejs') %>
+
+    <article class="container pb-5">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <header class="blog-header text-center">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <a href="/blogs"
+                class="btn btn-link text-decoration-none text-muted d-inline-flex align-items-center gap-2 p-0">
+                <i class="bi bi-arrow-left"></i> Back to Feed
+              </a>
+
+              <% if (locals.user && blog.createdBy && locals.user._id.toString() === blog.createdBy._id.toString()) { %>
+                <div class="d-flex gap-2">
+                  <a href="/user/blog/edit/<%= blog._id %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                    <i class="bi bi-pencil me-1"></i> Edit
+                  </a>
+                  <button type="button" class="btn btn-outline-danger btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash me-1"></i> Delete
+                  </button>
+                </div>
+              <% } %>
+            </div>
+
+            <% if (blog.category) { %>
+              <span class="blog-category-badge">
+                <%= blog.category %>
+              </span>
+              <% } %>
+
+                <h1 class="blog-detail-title">
+                  <%= blog.title %>
+                </h1>
+
+                <div class="blog-detail-meta justify-content-center">
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person"></i>
+                    <%= blog.createdBy?.fullname || blog.createdBy?.email || 'Anonymous' %>
+                  </span>
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar3"></i>
+                    <%= new Date(blog.createdAt).toLocaleDateString(undefined, { year: 'numeric' , month: 'long' ,
+                      day: 'numeric' }) %>
+                  </span>
+                  <span class="d-flex align-items-center gap-2">
+                    <i class="bi bi-eye"></i>
+                    <%= blog.views || 0 %> views
+                  </span>
+                </div>
+
+                <% if (blog.coverImage) { %>
+                  <img src="<%= blog.coverImage %>" alt="<%= blog.title %>" class="blog-main-image" />
+                  <% } %>
+          </header>
+
+          <div class="blog-content-wrapper">
+            <div class="blog-content"><%= blog.content %></div>
+
+            <div class="author-card">
+              <div class="author-avatar-large">
+                <%= (blog.createdBy?.fullname || blog.createdBy?.email || 'A' ).charAt(0).toUpperCase() %>
+              </div>
+              <div>
+                <p class="text-muted small mb-1">Written by</p>
+                <h4 class="mb-0 text-white">
+                  <%= blog.createdBy?.fullname || blog.createdBy?.email || 'Anonymous' %>
+                </h4>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Delete Confirmation Modal -->
+    <% if (locals.user && blog.createdBy && locals.user._id.toString() === blog.createdBy._id.toString()) { %>
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark border-secondary">
+          <div class="modal-header border-secondary">
+            <h5 class="modal-title text-white" id="deleteModalLabel">Delete Story?</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body text-muted">
+            Are you sure you want to delete "<%= blog.title %>"? This action cannot be undone.
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Cancel</button>
+            <form action="/user/blog/delete/<%= blog._id %>" method="POST">
+              <button type="submit" class="btn btn-danger">Delete Permanently</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <%- include('partials/script.ejs') %>
+</body>
+</html>

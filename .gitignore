@@ -1,0 +1,27 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Local env file
+.env
+
+# Uploads directory
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code specific
+.vscode/
+
+# Build outputs
+dist/
+build/

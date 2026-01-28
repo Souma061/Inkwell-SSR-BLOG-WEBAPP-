@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Explore Articles | Inkwell</title>
+  <%- include('partials/head.ejs') %>
+    <style>
+      .blog-card {
+        background-color: var(--inkwell-card);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        overflow: hidden;
+        height: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .blog-card:hover {
+        transform: translateY(-8px);
+        border-color: var(--inkwell-primary);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      }
+
+      .blog-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .blog-content {
+        padding: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        height: calc(100% - 200px);
+      }
+
+      .blog-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--inkwell-text);
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+      }
+
+      .blog-excerpt {
+        color: var(--inkwell-muted);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+      }
+
+      .blog-meta {
+        font-size: 0.85rem;
+        color: var(--inkwell-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .blog-category {
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--inkwell-primary);
+        padding: 0.25rem 0.75rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+      }
+
+      .read-more {
+        color: var(--inkwell-primary);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+
+      .read-more:hover {
+        gap: 0.5rem;
+      }
+    </style>
+</head>
+
+<body>
+  <%- include('partials/nav.ejs') %>
+
+    <div class="container py-5">
+      <div class="row mb-5">
+        <div class="col-lg-8">
+          <h1 class="display-4 fw-bold mb-3">Latest Stories</h1>
+          <p class="lead text-muted">Discover the latest insights, stories, and ideas from our community.</p>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <% if (blogs && blogs.length> 0) { %>
+          <% blogs.forEach(blog=> { %>
+            <div class="col-md-6 col-lg-4">
+              <div class="blog-card">
+                <a href="/blog/<%= blog._id %>" class="text-decoration-none">
+                  <% if (blog.coverImage) { %>
+                    <img src="<%= blog.coverImage %>" alt="<%= blog.title %>" class="blog-image" />
+                    <% } else { %>
+                      <div class="blog-image d-flex align-items-center justify-content-center bg-secondary-subtle">
+                        <i class="bi bi-image text-muted fs-1"></i>
+                      </div>
+                      <% } %>
+                        <div class="blog-content">
+                          <div class="mb-2">
+                            <% if (blog.category) { %>
+                              <span class="blog-category">
+                                <%= blog.category %>
+                              </span>
+                              <% } %>
+                          </div>
+                          <h3 class="blog-title text-white">
+                            <%= blog.title %>
+                          </h3>
+                          <p class="blog-excerpt">
+                            <%= blog.content.length> 120 ? blog.content.substring(0, 120) + '...' : blog.content %>
+                          </p>
+                          <div class="mt-auto pt-3 d-flex justify-content-between align-items-center">
+                            <div class="blog-meta">
+                              <i class="bi bi-person-circle"></i>
+                              <span>
+                                <%= blog.createdBy?.fullname || blog.createdBy?.email || 'Anonymous' %>
+                              </span>
+                            </div>
+                            <span class="read-more">Read <i class="bi bi-arrow-right"></i></span>
+                          </div>
+                        </div>
+                </a>
+              </div>
+            </div>
+            <% }); %>
+              <% } else { %>
+                <div class="col-12 text-center py-5">
+                  <div class="mb-4">
+                    <i class="bi bi-journal-x display-1 text-muted"></i>
+                  </div>
+                  <h3>No stories found</h3>
+                  <p class="text-muted mb-4">Be the first to share your thoughts with the world.</p>
+                  <% if (locals.user) { %>
+                    <a href="/user/add-blog" class="btn btn-primary px-4 py-2">Create a Story</a>
+                    <% } else { %>
+                      <a href="/user/login" class="btn btn-outline-primary px-4">Login to Write</a>
+                      <% } %>
+                </div>
+                <% } %>
+      </div>
+    </div>
+
+    <%- include('partials/script.ejs') %>
+</body>
+
+</html>

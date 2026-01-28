@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Homepage</title>
+  <%- include('partials/head.ejs') %>
+
+</head>
+
+<body style="background-color: var(--inkwell-bg);">
+  <%- include('partials/nav.ejs') %>
+
+    <div class="container my-5">
+      <div class="row justify-content-center text-center py-5">
+        <div class="col-lg-9">
+          <h1 class="display-3 fw-bold mb-4" style="color: var(--inkwell-text);">Where thoughts meet <span
+              style="color: var(--inkwell-primary);">ink</span>.</h1>
+          <p class="lead mb-5 mx-auto" style="color: var(--inkwell-muted); max-width: 700px;">A space for voices that
+            deserve to be heard. Join
+            our community of writers and thinkers today.</p>
+
+          <% if (locals.user) { %>
+            <div class="d-flex gap-3 justify-content-center">
+              <a href="/user/add-blog" class="btn btn-primary btn-lg px-4">Start Writing</a>
+              <a href="/blogs" class="btn btn-outline-light btn-lg px-4">Explore Feed</a>
+            </div>
+            <% } else { %>
+              <div class="d-flex gap-3 justify-content-center">
+                <a href="/user/register" class="btn btn-primary btn-lg px-4">Get Started</a>
+                <a href="/blogs" class="btn btn-outline-light btn-lg px-4 shadow">Read articles</a>
+              </div>
+              <% } %>
+        </div>
+      </div>
+
+      <div class="row mt-5 pt-5">
+        <div class="col-12 text-center mb-5">
+          <h2 class="h1">Curated Stories</h2>
+        </div>
+
+        <% if (locals.recentBlogs && recentBlogs.length> 0) { %>
+          <% recentBlogs.forEach(blog=> { %>
+            <div class="col-md-4 mb-4">
+              <a href="/blog/<%= blog._id %>" class="text-decoration-none">
+                <div class="card bg-transparent border-0 h-100">
+                  <% if (blog.coverImage) { %>
+                    <img src="<%= blog.coverImage %>" class="card-img-top rounded-4 mb-3"
+                      style="height: 200px; object-fit: cover;" alt="<%= blog.title %>">
+                    <% } else { %>
+                      <div class="rounded-4 mb-3 bg-secondary d-flex align-items-center justify-content-center"
+                        style="height: 200px;">
+                        <i class="bi bi-image text-white-50 fs-1"></i>
+                      </div>
+                      <% } %>
+                        <div class="card-body p-0">
+                          <span class="text-primary small fw-bold text-uppercase">
+                            <%= blog.category %>
+                          </span>
+                          <h5 class="card-title text-white mt-2 mb-3 fw-bold">
+                            <%= blog.title %>
+                          </h5>
+                          <p class="text-muted small">By <%= blog.createdBy?.fullname || 'Anonymous' %>
+                          </p>
+                        </div>
+                </div>
+              </a>
+            </div>
+            <% }); %>
+              <div class="col-12 text-center mt-4">
+                <a href="/blogs" class="btn btn-link text-primary text-decoration-none fw-bold">View all stories <i
+                    class="bi bi-arrow-right"></i></a>
+              </div>
+              <% } %>
+      </div>
+    </div>
+    <%- include('partials/script.ejs') %>
+</body>
+
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Create Story | Inkwell</title>
+  <%- include('partials/head.ejs') %>
+    <style>
+      .editor-container {
+        max-width: 850px;
+        margin: 4rem auto;
+        background-color: var(--inkwell-card);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 3rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      .form-control,
+      .form-select {
+        background-color: rgba(15, 23, 42, 0.5);
+        border: 1px solid #334155;
+        color: white;
+        padding: 0.8rem 1.2rem;
+        border-radius: 12px;
+        transition: all 0.2s;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        background-color: #0f172a;
+        border-color: var(--inkwell-primary);
+        color: white;
+        box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+      }
+
+      textarea.form-control {
+        min-height: 350px;
+        line-height: 1.7;
+        font-size: 1.1rem;
+      }
+
+      .image-upload-wrapper {
+        position: relative;
+        border: 2px dashed #334155;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        transition: all 0.2s;
+        cursor: pointer;
+      }
+
+      .image-upload-wrapper:hover {
+        border-color: var(--inkwell-primary);
+        background: rgba(56, 189, 248, 0.05);
+      }
+
+      #imagePreview img {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 12px;
+        margin-top: 1rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+      }
+
+      .tracking-wider {
+        letter-spacing: 0.05em;
+      }
+    </style>
+</head>
+
+<body>
+  <%- include('partials/nav.ejs') %>
+
+    <div class="container pb-5">
+      <div class="editor-container">
+        <div class="mb-5">
+          <h1 class="fw-bold mb-2">Create a new story</h1>
+          <p class="text-muted">Fill in the details below to share your thoughts with the community.</p>
+        </div>
+
+        <% if (locals.error) { %>
+          <div class="alert alert-danger alert-dismissible fade show mb-4 border-0 rounded-4 p-3" role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            <%= locals.error %>
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+          <% } %>
+
+            <form action="/user/blog/create" method="POST" enctype="multipart/form-data">
+              <div class="mb-4">
+                <label for="title" class="form-label small fw-bold text-uppercase tracking-wider">Story
+                  Title</label>
+                <input type="text" class="form-control form-control-lg" id="title" name="title"
+                  placeholder="Enter a catchy title..." required maxlength="200" />
+              </div>
+
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label for="category" class="form-label small fw-bold text-uppercase">Category</label>
+                  <select class="form-select" id="category" name="category" required>
+                    <option value="" disabled selected>Select category</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Lifestyle">Lifestyle</option>
+                    <option value="Health">Health</option>
+                    <option value="Business">Business</option>
+                    <option value="Education">Education</option>
+                    <option value="Travel">Travel</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label for="tags" class="form-label small fw-bold text-uppercase">Tags</label>
+                  <input type="text" class="form-control" id="tags" name="tags"
+                    placeholder="nodejs, backend, writing" />
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label small fw-bold text-uppercase">Cover Image</label>
+                <div class="image-upload-wrapper" onclick="document.getElementById('coverImage').click()">
+                  <i class="bi bi-cloud-arrow-up fs-1 text-primary mb-2"></i>
+                  <p class="mb-1 fw-medium text-white">Click to upload or drag and drop</p>
+                  <p class="text-muted small mb-0">PNG, JPG or WEBP (Max. 5MB)</p>
+                  <input type="file" id="coverImage" name="coverImage" class="d-none" accept="image/*" />
+                  <div id="imagePreview"></div>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="content" class="form-label small fw-bold text-uppercase">Content</label>
+                <textarea class="form-control" id="content" name="content"
+                  placeholder="Start writing your story here..." required></textarea>
+              </div>
+
+              <div class="d-flex gap-3 mt-5 pt-3 border-top border-secondary border-opacity-25">
+                <button type="submit" class="btn btn-primary px-5 py-3 rounded-pill">
+                  <i class="bi bi-send me-2"></i>Publish Story
+                </button>
+                <a href="/blogs" class="btn btn-outline-light px-5 py-3 rounded-pill text-decoration-none">
+                  Discard
+                </a>
+              </div>
+            </form>
+      </div>
+    </div>
+
+    <%- include('partials/script.ejs') %>
+
+      <script>
+        // Image preview logic
+        document.getElementById('coverImage').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          const previewDiv = document.getElementById('imagePreview');
+
+          if (file) {
+            if (file.size > 5 * 1024 * 1024) {
+              alert('File size exceeds 5MB limit');
+              this.value = '';
+              previewDiv.innerHTML = '';
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+              previewDiv.innerHTML = `
+                        <img src="${event.target.result}" alt="Preview">
+                        <div class="text-muted small mt-2">${file.name}</div>
+                    `;
+            };
+            reader.readAsDataURL(file);
+          } else {
+            previewDiv.innerHTML = '';
+          }
+        });
+      </script>
+</body>
+
+</html>

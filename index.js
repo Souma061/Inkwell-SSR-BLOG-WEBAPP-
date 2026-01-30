@@ -9,7 +9,12 @@ import { checkAuthentication } from "./middlewares/authentication.middleware.js"
 import Blog from "./models/blog.js";
 import userRoutes from "./routes/user.routes.js";
 const PORT = process.env.PORT || 3000;
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/inkwell";
+const MONGODB_URI = process.env.MONGODB_URI;
+
+if (!MONGODB_URI) {
+  throw new Error("❌ MONGODB_URI is not defined");
+}
+
 
 mongoose
   .connect(MONGODB_URI)
